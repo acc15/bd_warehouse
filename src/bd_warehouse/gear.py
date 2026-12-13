@@ -565,7 +565,7 @@ class RackGear(BasePartObject):
         else:
             # Ruled loft between equivalent planar profiles gives linear tooth traces.
             top_plan = Pos(self.lateral_offset, 0, thickness) * rack_plan
-            rack = Solid.make_loft(
+            rack = Solid.loft(
                 [rack_plan.face().wire(), top_plan.face().wire()], ruled=True
             )
         super().__init__(

@@ -245,7 +245,7 @@ class _ThreadSweep(BasePartObject):
             # connection before boolean operations. Keeping the full chain
             # connected makes deepcopy recurse through every loop.
             for i in range(1, len(loops)):
-                loops[i - 1].joints["1"].connect_to(loops[i].joints["0"])
+                loops[i - 1].joints["1"].attach(loops[i].joints["0"])
                 loops[i - 1].joints["1"].connected_to = None
 
             # Make and place the fade tips now, from the joints of the end loops:
@@ -255,13 +255,13 @@ class _ThreadSweep(BasePartObject):
             if end_finishes[0] == "fade":
                 start_tip = self._make_fade_end(True)
                 start_tip.label = "bottom_tip"
-                loops[0].joints["0"].connect_to(start_tip.joints["0"])
+                loops[0].joints["0"].attach(start_tip.joints["0"])
                 loops[0].joints["0"].connected_to = None
                 tips.append(start_tip)
             if end_finishes[1] == "fade":
                 end_tip = self._make_fade_end(False)
                 end_tip.label = "top_tip"
-                loops[-1].joints["1"].connect_to(end_tip.joints["1"])
+                loops[-1].joints["1"].attach(end_tip.joints["1"])
                 loops[-1].joints["1"].connected_to = None
                 tips.append(end_tip)
 

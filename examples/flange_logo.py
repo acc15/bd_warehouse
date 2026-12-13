@@ -119,12 +119,12 @@ with BuildPart() as pipes:
 
 
 # Attach the flanges to the ends of the pipes
-pipes.part.joints["vertical"].connect_to(socket_flange.joints["pipe"])
-pipes.part.joints["horizontal"].connect_to(lapped_flange_stub.joints["pipe"])
-lapped_flange_stub.joints["lap"].connect_to(lapped_flange.joints["lap"])
-socket_flange.joints["face"].connect_to(blind_flange.joints["face"])
-pipes.part.joints["trunk-outlet"].connect_to(trunk_outlet_flange.joints["pipe"])
-pipes.part.joints["trunk-inlet"].connect_to(trunk_inlet_flange.joints["pipe"])
+pipes.part.joints["vertical"].attach(socket_flange.joints["pipe"])
+pipes.part.joints["horizontal"].attach(lapped_flange_stub.joints["pipe"])
+lapped_flange_stub.joints["lap"].attach(lapped_flange.joints["lap"])
+socket_flange.joints["face"].attach(blind_flange.joints["face"])
+pipes.part.joints["trunk-outlet"].attach(trunk_outlet_flange.joints["pipe"])
+pipes.part.joints["trunk-inlet"].attach(trunk_inlet_flange.joints["pipe"])
 
 show(
     pipes,

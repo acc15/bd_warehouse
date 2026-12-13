@@ -209,13 +209,13 @@ class AcmeAntiBacklashNutBlock8mmAssembly(Compound):
         nut0 = HexNut("M5-0.8")
         nut1 = copy.copy(nut0)
         acme_nut = Rot(Z=-90) * AcmeAntiBacklashNutBlock8mm()
-        acme_nut.joints["nut_a"].connect_to(nut0.joints["a"])
-        acme_nut.joints["nut_b"].connect_to(nut1.joints["a"])
-        acme_nut.joints["screw"].connect_to(screw.joints["a"])
+        acme_nut.joints["nut_a"].attach(nut0.joints["a"])
+        acme_nut.joints["nut_b"].attach(nut1.joints["a"])
+        acme_nut.joints["screw"].attach(screw.joints["a"])
         s0 = AluminumSpacer("6mm")
         s1 = copy.copy(s0)
-        acme_nut.joints["a"].connect_to(s0.joints["a"])
-        acme_nut.joints["b"].connect_to(s1.joints["a"])
+        acme_nut.joints["a"].attach(s0.joints["a"])
+        acme_nut.joints["b"].attach(s1.joints["a"])
 
         self.children = [acme_nut, s0, s1, nut0, nut1, screw]
         self.label = "AcmeAntiBacklashNutBlock8mmAssembly"
@@ -360,11 +360,11 @@ class CBeamAssembly(Compound):
                 Rot(X=-90, Z=-90) * CBeamEndMount(align=Align.NONE)
             )
             bearing = SingleRowCappedDeepGrooveBallBearing(size="M8-16-5")
-            end_plate.joints["bearing"].connect_to(bearing.joints["b"])
+            end_plate.joints["bearing"].attach(bearing.joints["b"])
             lm5 = LowProfileScrew("M5-0.8", 25 * MM)
             lm5s = [lm5] + [copy.copy(lm5) for _ in range(3)]
             for i in range(4):
-                end_plate.joints[f"screw-{i}"].connect_to(lm5s[i].joints["a"])
+                end_plate.joints[f"screw-{i}"].attach(lm5s[i].joints["a"])
             if screw_length is None:
                 screw_length = (
                     end_plate.joints["bearing"].location.position.Y
@@ -375,12 +375,12 @@ class CBeamAssembly(Compound):
             screw_length = rail_length
 
         screw = MetricLeadScrew(screw_length, simple=simple)
-        end_assembly.joints["screw"].connect_to(screw.joints["axis"])
+        end_assembly.joints["screw"].attach(screw.joints["axis"])
         components.append(screw)
 
         if gantry_position is not None:
             gantry = XLargeCBeamGantry(6)
-            rail.joints["screw_axis"].connect_to(
+            rail.joints["screw_axis"].attach(
                 gantry.joints["nut"], position=gantry_position
             )
             components.append(gantry)
@@ -480,10 +480,8 @@ class CBeamCapped(Compound):
         ]
         for i in range(2):
             for j in range(4):
-                end_plates[i].joints[f"screw-{j}"].connect_to(
-                    lm5s[i * 4 + j].joints["a"]
-                )
-            end_plates[i].joints["bearing"].connect_to(bearings[i].joints["b"])
+                end_plates[i].joints[f"screw-{j}"].attach(lm5s[i * 4 + j].joints["a"])
+            end_plates[i].joints["bearing"].attach(bearings[i].joints["b"])
 
         super().__init__()
         self.children = [rail] + end_plates + bearings + lm5s
@@ -528,21 +526,21 @@ class CBeamEndAssembly(Compound):
         ]
         end_plate = Rot(X=90, Z=-90) * CBeamEndMount(align=Align.NONE)
         for i in range(4):
-            end_plate.joints[f"screw-{i}"].connect_to(lm5s[i].joints["a"])
+            end_plate.joints[f"screw-{i}"].attach(lm5s[i].joints["a"])
         bearing = SingleRowCappedDeepGrooveBallBearing(size="M8-16-5")
-        end_plate.joints["bearing"].connect_to(bearing.joints["b"])
+        end_plate.joints["bearing"].attach(bearing.joints["b"])
         stand_off = AluminumSpacer("40mm")
         stand_offs: list[AluminumSpacer] = []
         for i in range(2):
             s = copy.copy(stand_off)
-            end_plate.joints[f"motor_mount-{i}"].connect_to(s.joints["a"])
+            end_plate.joints[f"motor_mount-{i}"].attach(s.joints["a"])
             stand_offs.append(s)
 
         motor = StepperMotor("Nema23")
-        stand_offs[0].joints["b"].connect_to(motor.joints["c"])
-        stand_offs[1].joints["b"].connect_to(motor.joints["d"])
+        stand_offs[0].joints["b"].attach(motor.joints["c"])
+        stand_offs[1].joints["b"].attach(motor.joints["d"])
         coupler = FlexibleCoupler("8mm")
-        motor.joints["shaft"].connect_to(coupler.joints["a"])
+        motor.joints["shaft"].attach(coupler.joints["a"])
         self.children = [end_plate, motor, coupler, bearing] + stand_offs + lm5s
         self.label = "CBeam End Assembly"
         RigidJoint("screw", self, -coupler.joints["b"].location)
@@ -1960,17 +1958,17 @@ class XLargeCBeamGantry(Compound):
         wheels = [w0, w2, w3, w5]
         acme_nut_assembly = AcmeAntiBacklashNutBlock8mmAssembly()
 
-        plate.joints["a"].connect_to(w0.joints["mount"], angle=eccentric_angle)
-        plate.joints["c"].connect_to(w2.joints["mount"], angle=eccentric_angle)
-        plate.joints["d"].connect_to(w3.joints["mount"])
-        plate.joints["f"].connect_to(w5.joints["mount"])
+        plate.joints["a"].attach(w0.joints["mount"], angle=eccentric_angle)
+        plate.joints["c"].attach(w2.joints["mount"], angle=eccentric_angle)
+        plate.joints["d"].attach(w3.joints["mount"])
+        plate.joints["f"].attach(w5.joints["mount"])
         if wheel_count == 6:
             w1 = copy.copy(w0)
             w4 = copy.copy(w3)
             wheels.extend([w1, w4])
-            plate.joints["b"].connect_to(w1.joints["mount"], angle=eccentric_angle)
-            plate.joints["e"].connect_to(w4.joints["mount"])
-        plate.joints["nut_a"].connect_to(acme_nut_assembly.joints["a"])
+            plate.joints["b"].attach(w1.joints["mount"], angle=eccentric_angle)
+            plate.joints["e"].attach(w4.joints["mount"])
+        plate.joints["nut_a"].attach(acme_nut_assembly.joints["a"])
 
         super().__init__()
         self.label = "XLargeCBeamGantry"
@@ -2060,12 +2058,12 @@ class XtremeSolidVWheelAssembly(Compound):
         shim1 = copy.copy(shim0)
         spacer = EccentricSpacer("6mm") if eccentric else AluminumSpacer("6mm")
         tire = XtremeSolidVWheel()
-        tire.joints["a"].connect_to(b0.joints["a"])
-        b0.joints["b"].connect_to(shim0.joints["a"])
-        b0.joints["a"].connect_to(nut.joints["b"])
-        tire.joints["b"].connect_to(b1.joints["b"])
-        b1.joints["b"].connect_to(shim1.joints["a"])
-        shim1.joints["b"].connect_to(spacer.joints["a"])
+        tire.joints["a"].attach(b0.joints["a"])
+        b0.joints["b"].attach(shim0.joints["a"])
+        b0.joints["a"].attach(nut.joints["b"])
+        tire.joints["b"].attach(b1.joints["b"])
+        b1.joints["b"].attach(shim1.joints["a"])
+        shim1.joints["b"].attach(spacer.joints["a"])
         screw = LowProfileScrew("M5-0.8", 30, simple=False)
         screw.position += (  # pylint: disable=no-member
             0,

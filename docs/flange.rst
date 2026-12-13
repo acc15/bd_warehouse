@@ -126,8 +126,8 @@ connected to pipes and each other. For example:
         path=Edge.make_line((0, 0, 0), (6 * FT, 0, 0)),
     )
 
-    pipe.joints["inlet"].connect_to(inlet_flange.joints["pipe"])
-    pipe.joints["outlet"].connect_to(outlet_flange.joints["pipe"])
+    pipe.joints["inlet"].attach(inlet_flange.joints["pipe"])
+    pipe.joints["outlet"].attach(outlet_flange.joints["pipe"])
 
 .. image:: assets/pipe_and_flanges.png
 	:alt: pipe_and_flanges
