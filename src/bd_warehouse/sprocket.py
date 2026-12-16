@@ -307,9 +307,7 @@ class Sprocket(BasePartObject):
         roller_line_pnt = Line(roller_circle.arc_center, link_circle.arc_center) @ (
             roller_rad / chain_pitch
         )
-        outer_pnt = link_circle.find_intersection_points(outer_circle).sort_by(Axis.Y)[
-            -1
-        ]
+        outer_pnt = link_circle.intersect(outer_circle).sort_by(Axis.Y)[-1]
         roller_start_pnt = (
             PolarLine((0, 0), pitch_rad - roller_rad, tooth_a_degrees / 2) @ 1
         )
